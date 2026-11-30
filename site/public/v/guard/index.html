@@ -18,8 +18,8 @@
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="720">
 <meta property="og:image:alt" content="NetherGuard launch video">
-<meta property="og:video" content="https://netherlabs.ai/v/guard/netherguard-final.mp4">
-<meta property="og:video:secure_url" content="https://netherlabs.ai/v/guard/netherguard-final.mp4">
+<meta property="og:video" content="https://netherlabs.ai/v/guard/netherguard-final-v2.mp4">
+<meta property="og:video:secure_url" content="https://netherlabs.ai/v/guard/netherguard-final-v2.mp4">
 <meta property="og:video:type" content="video/mp4">
 <meta property="og:video:width" content="1280">
 <meta property="og:video:height" content="720">
@@ -63,7 +63,7 @@ footer{padding:22px 0 28px;border-top:1px solid var(--line);font-family:"Geist M
 <p class="line">See what your AI tools can reach, and fix it.</p>
 <div class="frame">
 <video id="v" controls playsinline preload="metadata" poster="/v/guard/poster-final.jpg" width="1280" height="720">
-<source src="/v/guard/netherguard-final.mp4" type="video/mp4">
+<source src="/v/guard/netherguard-final-v2.mp4" type="video/mp4">
 </video>
 </div>
 <a class="cta" href="https://netherlabs.ai/">netherlabs.ai <span aria-hidden="true">&rarr;</span></a>
@@ -75,8 +75,7 @@ footer{padding:22px 0 28px;border-top:1px solid var(--line);font-family:"Geist M
   function log(e){
     if(sent[e])return;sent[e]=1;
     try{
-      var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(_){}
-      fetch("/.netlify/functions/guard-view",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({event:e,ref:ref,tz:tz}),keepalive:true}).catch(function(){});
+      fetch("/.netlify/functions/guard-view",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({event:e,ref:ref}),keepalive:true}).catch(function(){});
     }catch(_){}
   }
   log("opened");

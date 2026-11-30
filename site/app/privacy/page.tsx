@@ -38,8 +38,12 @@ const sections = [
     copy: "Depending on your jurisdiction, you may have rights to access, correct or request deletion of personal information we hold about you. To make a privacy request or raise a complaint, email the Nether Labs privacy lead at hello@netherlabs.ai with the subject Privacy Request. We may need to verify your identity before acting on a request and may retain information where a documented legal obligation or hold applies.",
   },
   {
+    title: "Video page open log",
+    copy: "Our unlisted video page at netherlabs.ai/v/guard/ logs when the video is opened, played, half watched or watched to the end. Each event records the time, the device type (such as iPhone or Mac), an approximate city and country provided by our host, and the link tag, if any. It stores no IP address and sets no cookies, and events are deleted automatically after 90 days.",
+  },
+  {
     title: "Website-side data boundary",
-    copy: "This website uses one serverless intake function and one Netlify Blobs store for early-access and contact submissions. It does not use analytics, a chat widget, a customer relationship management system, advertising trackers, browser storage for contact content or a separate website-side contact database. This statement does not exclude the hosting, form processing and mailbox processing described above.",
+    copy: "This website uses one serverless intake function and one Netlify Blobs store for early-access and contact submissions. Apart from the video page open log described above, it does not use analytics, a chat widget, a customer relationship management system, advertising trackers, browser storage for contact content or a separate website-side contact database. This statement does not exclude the hosting, form processing and mailbox processing described above.",
   },
   {
     title: "Changes to this policy",
