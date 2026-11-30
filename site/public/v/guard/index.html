@@ -69,10 +69,6 @@ footer{padding:22px 0 28px;border-top:1px solid var(--line);font-family:"Geist M
 <a class="cta" href="https://netherlabs.ai/">netherlabs.ai <span aria-hidden="true">&rarr;</span></a>
 </main>
 <footer>&copy; 2026 NETHER LABS</footer>
-<form name="guard-view" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
-<input type="hidden" name="form-name" value="guard-view">
-<input name="bot-field"><input name="event"><input name="ref"><input name="tz"><input name="ua"><input name="at">
-</form>
 <script>
 (function(){
   var sent={},v=document.getElementById("v"),ref=(new URLSearchParams(location.search).get("r")||"").slice(0,40);
@@ -80,8 +76,7 @@ footer{padding:22px 0 28px;border-top:1px solid var(--line);font-family:"Geist M
     if(sent[e])return;sent[e]=1;
     try{
       var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(_){}
-      var b=new URLSearchParams({"form-name":"guard-view","bot-field":"",event:e,ref:ref,tz:tz,ua:navigator.userAgent.slice(0,200),at:new Date().toISOString()});
-      fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:b.toString(),keepalive:true}).catch(function(){});
+      fetch("/.netlify/functions/guard-view",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({event:e,ref:ref,tz:tz}),keepalive:true}).catch(function(){});
     }catch(_){}
   }
   log("opened");
