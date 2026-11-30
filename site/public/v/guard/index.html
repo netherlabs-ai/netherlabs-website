@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#061314">
+<title>NetherGuard</title>
+<meta name="description" content="See what your AI tools can reach, and fix it.">
+<meta property="og:type" content="video.other">
+<meta property="og:site_name" content="Nether Labs">
+<meta property="og:title" content="NetherGuard">
+<meta property="og:description" content="See what your AI tools can reach, and fix it.">
+<meta property="og:url" content="https://netherlabs.ai/v/guard/">
+<meta property="og:image" content="https://netherlabs.ai/v/guard/poster.jpg">
+<meta property="og:image:secure_url" content="https://netherlabs.ai/v/guard/poster.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="NetherGuard launch video">
+<meta property="og:video" content="https://netherlabs.ai/v/guard/netherguard.mp4">
+<meta property="og:video:secure_url" content="https://netherlabs.ai/v/guard/netherguard.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta property="og:video:width" content="1280">
+<meta property="og:video:height" content="720">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NetherGuard">
+<meta name="twitter:description" content="See what your AI tools can reach, and fix it.">
+<meta name="twitter:image" content="https://netherlabs.ai/v/guard/poster.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/geist-sans.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Geist Local";src:url(/fonts/geist-sans.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Geist Mono Local";src:url(/fonts/geist-mono.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--canvas:#061314;--surface:#0a1d1f;--line:#1f4644;--text:#f2efe8;--muted:#a7bfbb;--guide:#7fe3e0;--lamp:#e6cd85}
+*{box-sizing:border-box}
+html{background:var(--canvas)}
+body{margin:0;min-height:100vh;min-height:100dvh;color:var(--text);font-family:"Geist Local",Arial,sans-serif;line-height:1.6;
+  background:radial-gradient(120% 70% at 50% -10%,#0f3b3a 0%,rgba(15,59,58,0) 60%),radial-gradient(60% 40% at 85% 110%,rgba(230,205,133,.10) 0%,rgba(230,205,133,0) 70%),var(--canvas);
+  display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+a{color:inherit;text-decoration:none}
+header,footer{width:min(100% - 36px,1040px);margin-inline:auto}
+header{display:flex;align-items:center;gap:13px;padding:22px 0;font-family:"Geist Mono Local",monospace;font-size:.8125rem;letter-spacing:.12em}
+.mark{font-family:Georgia,serif;font-style:italic;font-size:1.375rem;line-height:1;width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line);color:var(--guide);letter-spacing:0}
+main{flex:1;width:min(100% - 36px,1040px);margin-inline:auto;padding:clamp(12px,4vw,48px) 0 40px}
+.eyebrow{font-family:"Geist Mono Local",monospace;font-size:.75rem;letter-spacing:.09em;color:var(--guide);margin:0 0 14px}
+h1{margin:0;font-size:clamp(2.5rem,7vw,4.75rem);font-weight:500;line-height:1.04;letter-spacing:-.055em}
+.line{margin:14px 0 clamp(24px,4vw,40px);font-size:clamp(1.0625rem,2.2vw,1.3125rem);color:var(--muted);max-width:34ch}
+.frame{border:1px solid var(--line);background:#000;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px rgba(127,227,224,.04)}
+video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}
+.cta{display:inline-flex;align-items:center;gap:22px;margin-top:28px;padding:12px 0;border-bottom:1px solid currentColor;font-size:.9375rem}
+.cta:hover,.cta:focus-visible{color:var(--guide)}
+:focus-visible{outline:2px solid var(--guide);outline-offset:5px}
+footer{padding:22px 0 28px;border-top:1px solid var(--line);font-family:"Geist Mono Local",monospace;font-size:.75rem;letter-spacing:.08em;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><a href="https://netherlabs.ai/" aria-label="Nether Labs home"><span class="mark" aria-hidden="true">N</span></a><span>NETHER LABS</span></header>
+<main>
+<p class="eyebrow">SECURITY FOR THE AI LAYER</p>
+<h1>NetherGuard</h1>
+<p class="line">See what your AI tools can reach, and fix it.</p>
+<div class="frame">
+<video id="v" controls playsinline preload="metadata" poster="/v/guard/poster.jpg" width="1280" height="720">
+<source src="/v/guard/netherguard.mp4" type="video/mp4">
+</video>
+</div>
+<a class="cta" href="https://netherlabs.ai/">netherlabs.ai <span aria-hidden="true">&rarr;</span></a>
+</main>
+<footer>&copy; 2026 NETHER LABS</footer>
+<form name="guard-view" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+<input type="hidden" name="form-name" value="guard-view">
+<input name="bot-field"><input name="event"><input name="ref"><input name="tz"><input name="ua"><input name="at">
+</form>
+<script>
+(function(){
+  var sent={},v=document.getElementById("v"),ref=(new URLSearchParams(location.search).get("r")||"").slice(0,40);
+  function log(e){
+    if(sent[e])return;sent[e]=1;
+    try{
+      var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(_){}
+      var b=new URLSearchParams({"form-name":"guard-view","bot-field":"",event:e,ref:ref,tz:tz,ua:navigator.userAgent.slice(0,200),at:new Date().toISOString()});
+      fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:b.toString(),keepalive:true}).catch(function(){});
+    }catch(_){}
+  }
+  log("opened");
+  v.addEventListener("play",function(){log("played")});
+  v.addEventListener("timeupdate",function(){if(v.duration&&v.currentTime>=v.duration/2)log("watched half")});
+  v.addEventListener("ended",function(){log("watched to end")});
+})();
+</script>
+</body>
+</html>
