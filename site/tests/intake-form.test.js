@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { handler, resolveFormsEndpoint } from "../netlify/functions/intake-form.js";
+import { handler, resolveBlobsTarget } from "../netlify/functions/intake-form.js";
 
 const validPayload = {
   name: "Avery Stone",
@@ -12,21 +12,23 @@ const validPayload = {
   source: "contact-page",
 };
 
+const blobs = Buffer.from(JSON.stringify({ url: "https://blobs.example/", token: "test-token" })).toString("base64");
+
 const event = (payload, overrides = {}) => ({
   httpMethod: "POST",
-  headers: { "content-type": "application/json" },
+  headers: { "content-type": "application/json", "x-nf-site-id": "site-1" },
   body: JSON.stringify(payload),
+  blobs,
   ...overrides,
 });
 
 const env = (overrides = {}) => ({
-  NETLIFY_FORMS_SUBMISSION_URL: "https://deploy-preview.netlify.app/",
   INTAKE_SINK_RETRY_ATTEMPTS: "2",
   INTAKE_SINK_TIMEOUT_MS: "1000",
   ...overrides,
 });
 
-test("acknowledged Netlify Forms sink returns success without logging submitted content", async () => {
+test("stored submission returns success without logging submitted content", async () => {
   const calls = [];
   const logs = [];
   const original = console.info;
@@ -38,9 +40,16 @@ test("acknowledged Netlify Forms sink returns success without logging submitted 
     });
     assert.equal(result.statusCode, 200);
     assert.equal(calls.length, 1);
-    assert.equal(calls[0].url, "https://deploy-preview.netlify.app/");
-    assert.match(calls[0].init.body, /form-name=workflow-diagnostic/);
-    assert.match(calls[0].init.body, /recipient=hello%40netherlabs.ai/);
+    assert.match(String(calls[0].url), /^https:\/\/blobs\.example\/site-1\/site:contact-intake\/\d{4}-\d\d-\d\dT[\d-]+Z-[0-9a-f]{8}$/);
+    assert.equal(calls[0].init.method, "PUT");
+    assert.equal(calls[0].init.headers.authorization, "Bearer test-token");
+    const stored = JSON.parse(calls[0].init.body);
+    assert.equal(stored.email, validPayload.email);
+    assert.equal(stored.challenge, validPayload.challenge);
+    assert.equal(stored.recipient, "hello@netherlabs.ai");
+    assert.equal(stored.flagged_for_review, false);
+    assert.match(stored.received_at, /^\d{4}-\d\d-\d\dT/);
+    assert.equal(JSON.parse(result.body).success, true);
     assert.equal(logs.join(" ").includes(validPayload.email), false);
     assert.equal(logs.join(" ").includes(validPayload.challenge), false);
   } finally { console.info = original; }
@@ -84,10 +93,21 @@ test("sink errors retry twice and fail closed", async () => {
   assert.equal(attempts, 2);
 });
 
-test("sink endpoint validation rejects non-HTTPS and foreign hosts", () => {
-  assert.equal(resolveFormsEndpoint({ URL: "http://netherlabs.ai/" }), null);
-  assert.equal(resolveFormsEndpoint({ URL: "https://attacker.example/" }), null);
-  assert.equal(resolveFormsEndpoint({ URL: "https://netherlabs.ai/path?query=1" }), "https://netherlabs.ai/");
+test("missing Blobs context fails closed without a network call", async () => {
+  for (const overrides of [{ blobs: undefined }, { headers: { "content-type": "application/json" } }, { blobs: "not-base64-json" }]) {
+    let called = false;
+    const result = await handler(event(validPayload, overrides), { env: env(), fetch: async () => { called = true; return { status: 200 }; } });
+    assert.equal(result.statusCode, 502);
+    assert.equal(called, false);
+  }
+});
+
+test("Blobs target requires HTTPS, a token and a site id", () => {
+  const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64");
+  assert.equal(resolveBlobsTarget(encode({ url: "http://blobs.example/", token: "t" }), "s"), null);
+  assert.equal(resolveBlobsTarget(encode({ url: "https://blobs.example/" }), "s"), null);
+  assert.equal(resolveBlobsTarget(encode({ url: "https://blobs.example/", token: "t" }), ""), null);
+  assert.deepEqual(resolveBlobsTarget(encode({ url: "https://blobs.example/", token: "t" }), "s"), { url: "https://blobs.example/", token: "t", siteID: "s" });
 });
 
 test("all intake responses retain the production HSTS policy", async () => {

@@ -14,7 +14,7 @@ export const routeLastModified = {
   "/netherfuse/": "2026-11-07",
   "/about/": "2026-11-27",
   "/contact/": "2026-11-27",
-  "/privacy/": "2026-11-26",
+  "/privacy/": "2026-11-30",
 } as const;
 
 export type PublicRoute = keyof typeof routeLastModified;

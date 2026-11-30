@@ -1,5 +1,10 @@
+import { randomUUID } from "node:crypto";
+
+// 2026-11-30: submissions are stored as Netlify Blobs in the "contact-intake" site store. The previous sink was Netlify
+// Forms, which never registered a form for this site (form detection is off), so every submission got a 502.
+// Raw Blobs protocol (as in @netlify/blobs connectLambda and guard-view.js) to avoid a new dependency.
 const RECIPIENT = process.env.NOTIFY_EMAIL || "hello@netherlabs.ai";
-const FORM_NAME = process.env.NETLIFY_INTAKE_FORM_NAME || "workflow-diagnostic";
+const STORE = "contact-intake";
 const MAX_BODY_BYTES = 16_384;
 const DEFAULT_TIMEOUT_MS = 6000;
 const DEFAULT_MAX_ATTEMPTS = 2;
@@ -36,9 +41,11 @@ export async function handler(event, context = {}) {
   const classification = classifySubmission(fields);
   if (classification.blocked) return json(202, { success: false, message: "The intake request was not routed to the inquiry sink." });
 
-  const sink = await deliverToNetlifyForms(fields, classification, {
+  const sink = await storeSubmission(fields, classification, {
     fetchImpl: context.fetch || globalThis.fetch,
     env: context.env || process.env,
+    blobs: event.blobs,
+    siteID: header(event.headers, "x-nf-site-id"),
   });
 
   if (!sink.ok) {
@@ -48,9 +55,9 @@ export async function handler(event, context = {}) {
 
   console.info("[intake-form] request acknowledged", JSON.stringify({
     company_present: Boolean(fields.company), workflow_present: Boolean(fields.workflow),
-    flagged_for_review: classification.flagged, attempts: sink.attempts,
+    flagged_for_review: classification.flagged, attempts: sink.attempts, key: sink.key,
   }));
-  return json(200, { success: true, message: "Form submission received.", recipient: RECIPIENT, sink: "netlify-forms" });
+  return json(200, { success: true, message: "Form submission received.", recipient: RECIPIENT, sink: "netlify-blobs" });
 }
 
 export function parsePayload(body) {
@@ -93,33 +100,32 @@ export function classifySubmission(fields) {
   return { blocked: false, flagged: matchedPatterns.length > 0, matchedPatterns };
 }
 
-export async function deliverToNetlifyForms(fields, classification, options = {}) {
+export async function storeSubmission(fields, classification, options = {}) {
   const env = options.env || process.env;
   const fetchImpl = options.fetchImpl || globalThis.fetch;
-  const endpoint = resolveFormsEndpoint(env);
   const attemptsAllowed = boundedInteger(env.INTAKE_SINK_RETRY_ATTEMPTS, DEFAULT_MAX_ATTEMPTS, 1, 3);
   const timeoutMs = boundedInteger(env.INTAKE_SINK_TIMEOUT_MS, DEFAULT_TIMEOUT_MS, 1000, 10000);
-  if (!endpoint) return { ok: false, attempts: 0, code: "sink_missing" };
+  const target = resolveBlobsTarget(options.blobs, options.siteID);
+  if (!target) return { ok: false, attempts: 0, code: "sink_missing" };
 
-  const body = new URLSearchParams({
-    "form-name": FORM_NAME, "bot-field": "", name: fields.name, email: fields.email,
-    company: fields.company, timing: fields.timing, workflow: fields.workflow,
-    challenge: fields.challenge, source: fields.source, recipient: RECIPIENT,
-    flagged_for_review: String(classification.flagged),
-    flagged_patterns: classification.matchedPatterns.join(", "), brief: buildBrief(fields),
+  const receivedAt = new Date().toISOString();
+  const key = `${receivedAt.replace(/[:.]/g, "-")}-${randomUUID().slice(0, 8)}`;
+  const record = JSON.stringify({
+    received_at: receivedAt, ...fields, flagged_for_review: classification.flagged,
+    flagged_patterns: classification.matchedPatterns, brief: buildBrief(fields),
   });
 
+  // A PUT to the same key is idempotent, so a retry after a timeout cannot create a duplicate.
   let lastStatus = null;
   for (let attempt = 1; attempt <= attemptsAllowed; attempt += 1) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
-      const result = await fetchImpl(endpoint, {
-        method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: body.toString(), redirect: "manual", signal: controller.signal,
+      const result = await fetchImpl(new URL(`/${target.siteID}/site:${STORE}/${key}`, target.url), {
+        method: "PUT", headers: { authorization: `Bearer ${target.token}` }, body: record, signal: controller.signal,
       });
       lastStatus = result.status;
-      if (result.status >= 200 && result.status < 300) return { ok: true, status: result.status, attempts: attempt, code: "acknowledged" };
+      if (result.status >= 200 && result.status < 300) return { ok: true, status: result.status, attempts: attempt, code: "stored", key };
     } catch {
       lastStatus = null;
     } finally {
@@ -129,20 +135,16 @@ export async function deliverToNetlifyForms(fields, classification, options = {}
   return { ok: false, status: lastStatus, attempts: attemptsAllowed, code: "sink_unavailable" };
 }
 
-export function resolveFormsEndpoint(env = {}) {
-  for (const candidate of [env.NETLIFY_FORMS_SUBMISSION_URL, env.URL, env.DEPLOY_PRIME_URL, env.DEPLOY_URL]) {
-    if (!candidate) continue;
-    try {
-      const url = new URL(candidate);
-      if (url.protocol !== "https:") continue;
-      if (url.hostname !== "netherlabs.ai" && !url.hostname.endsWith(".netlify.app")) continue;
-      url.pathname = "/";
-      url.search = "";
-      url.hash = "";
-      return url.toString();
-    } catch { continue; }
+export function resolveBlobsTarget(encoded, siteID) {
+  try {
+    const blobs = JSON.parse(Buffer.from(encoded || "", "base64").toString("utf8") || "{}");
+    if (!blobs.url || !blobs.token || !siteID) return null;
+    const url = new URL(blobs.url);
+    if (url.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(url.hostname)) return null;
+    return { url: url.toString(), token: String(blobs.token), siteID: String(siteID) };
+  } catch {
+    return null;
   }
-  return null;
 }
 
 function buildBrief(fields) {

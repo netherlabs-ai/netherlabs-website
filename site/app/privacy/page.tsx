@@ -27,7 +27,7 @@ const sections = [
   },
   {
     title: "Service providers",
-    copy: "Netlify hosts the website, processes early-access and contact submissions through Netlify Forms and the associated serverless intake function, and may process limited request information needed to deliver and protect the service. Our organizational email provider may process a submission when it is routed for review. These providers process information under their respective terms and privacy practices.",
+    copy: "Netlify hosts the website, processes early-access and contact submissions through a serverless intake function that stores them in Netlify Blobs, and may process limited request information needed to deliver and protect the service. Our organizational email provider may process a submission when it is routed for review. These providers process information under their respective terms and privacy practices.",
   },
   {
     title: "Data retention",
@@ -39,7 +39,7 @@ const sections = [
   },
   {
     title: "Website-side data boundary",
-    copy: "This website uses one serverless intake function and one Netlify Forms sink for early-access and contact submissions. It does not use analytics, a chat widget, a customer relationship management system, advertising trackers, browser storage for contact content or a separate website-side contact database. This statement does not exclude the hosting, form processing and mailbox processing described above.",
+    copy: "This website uses one serverless intake function and one Netlify Blobs store for early-access and contact submissions. It does not use analytics, a chat widget, a customer relationship management system, advertising trackers, browser storage for contact content or a separate website-side contact database. This statement does not exclude the hosting, form processing and mailbox processing described above.",
   },
   {
     title: "Changes to this policy",
@@ -52,7 +52,7 @@ export default function PrivacyPage() {
     <InteriorPage
       eyebrow="PRIVACY"
       title="Privacy policy for the Nether Labs public website."
-      introduction="Effective date: November 26, 2026. Nether Labs Inc., Ontario, Canada."
+      introduction="Effective date: November 30, 2026. Nether Labs Inc., Ontario, Canada."
     >
       <div className="privacy-copy">
         {sections.map((section) => (
